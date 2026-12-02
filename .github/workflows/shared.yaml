@@ -254,9 +254,21 @@ jobs:
             's/^[[:space:]]*NDK_VERSION="([^"]+)".*/\1/p' \
             "$FILE" | head -n 1)
 
-          FLUTTER_VERSION=$(grep -E '^[[:space:]]*flutter-version:' "$FILE" \
-            | grep -oE "'[0-9]+\.[0-9]+\.[0-9]+'" \
-            | tail -n 1 | tr -d "'")
+          FLUTTER_VERSION=""
+
+          # 上游 1.20.3 起改用 fvm，Flutter 版本写在 .fvmrc（{"flutter": "3.47.9"}）
+          if [[ -f ".fvmrc" ]]; then
+            FLUTTER_VERSION=$(python3 -c \
+              'import json; print(json.load(open(".fvmrc")).get("flutter", ""))' \
+              2>/dev/null || true)
+          fi
+
+          # 兼容旧版：.fvmrc 缺失时回退 build.yaml 的 flutter-version 字段
+          if [[ -z "$FLUTTER_VERSION" ]]; then
+            FLUTTER_VERSION=$(grep -E '^[[:space:]]*flutter-version:' "$FILE" \
+              | grep -oE "'[0-9]+\.[0-9]+\.[0-9]+'" \
+              | tail -n 1 | tr -d "'")
+          fi
 
           GO_VERSION=$(grep -E '^[[:space:]]*go-version:' "$FILE" \
             | grep -oE "'[0-9]+\.[0-9]+\.x'" \
