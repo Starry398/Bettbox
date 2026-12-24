@@ -235,15 +235,6 @@ jobs:
             echo "Applied ${#PATCHES[@]} custom patch(es)."
           fi
 
-      # 7.5. 把仓库自引用指向本 fork（应用内更新 / 关于页链接）
-      - name: Point repository to fork
-        working-directory: upstream
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          python3 ../custom-files/starry/patch/fork_repo.py
-
       # 8. 读取上游工具链版本
       - name: Read upstream toolchain versions
         id: toolchain
@@ -676,7 +667,7 @@ jobs:
 
           echo "Final APK: $DEST"
 
-      # 22.5. 生成应用内更新校验用的 sha256sums.txt
+      # 22.5. 生成 sha256sums.txt（与上游 release 的资产名保持一致）
       - name: Generate sha256sums.txt
         working-directory: upstream
         shell: bash
