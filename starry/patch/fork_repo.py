@@ -4,7 +4,10 @@
 在 upstream 源码根目录执行：
     python3 ../custom-files/starry/patch/fork_repo.py
 
-只依赖目标字符串/模式本身，不看上下文；匹配数不为 1 时显式失败，
+只改 repository 常量 —— 它是应用内更新检查和下载地址的根。
+关于页的 Github Releases 链接保持上游原样，不替换。
+
+只依赖目标模式本身，不看上下文；匹配数不为 1 时显式失败，
 避免上游重构后静默产出仍然指向上游的包。
 """
 
@@ -20,12 +23,6 @@ TARGETS = [
         re.compile(r"const repository = '[^']+';"),
         f"const repository = '{FORK_REPO}';",
         "repository const",
-    ),
-    (
-        "lib/views/about.dart",
-        re.compile(r"https://github\.com/[A-Za-z0-9_.-]+/Bettbox(?=[)'\"])"),
-        f"https://github.com/{FORK_REPO}",
-        "about page GitHub link",
     ),
 ]
 
